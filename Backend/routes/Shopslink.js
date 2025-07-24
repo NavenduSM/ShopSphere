@@ -90,7 +90,7 @@ router.get('/:shopName',verifyToken,authorizeRoles(['customer']), async (req, re
         category: p.category,
         description: p.description,
         image: p.image
-          ? `https://shopsphere-yjqi.onrender.com/uploads/${p.image}`
+          ? `https://shopsphere-yjqi.onrender.com/Backend/uploads/${p.image}`
           : '',
         stockStatus: p.status,
         stockColor:
