@@ -14,7 +14,7 @@ require('dotenv').config()
 
 
 app.use(cors({
-  origin: 'https://magenta-stroopwafel-3ce2db.netlify.app/', 
+  origin: 'https://shiny-creponne-b52fda.netlify.app', 
   credentials: true
 }));
 const fs = require('fs');
