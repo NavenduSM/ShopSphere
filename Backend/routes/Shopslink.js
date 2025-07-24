@@ -42,14 +42,14 @@ router.get(
             name: shop.fullName,
             shopName: shop.shopName || "Unnamed Shop",
             shopaddress: shop.shopaddress,
-            shopLink: `http://localhost:3000/shop/${encodeURIComponent(shop.shopName)}`,
+            shopLink: `https://shopsphere-yjqi.onrender.com/shop/${encodeURIComponent(shop.shopName)}`,
             products: products.map(product => ({
               name: product.productname,
               price: product.price,
               description: product.description,
               status: product.status,
               image: product.image
-                ? `http://localhost:3000/uploads/${product.image}`
+                ? `https://shopsphere-yjqi.onrender.com/uploads/${product.image}`
                 : '',
             })),
           };
@@ -90,7 +90,7 @@ router.get('/:shopName',verifyToken,authorizeRoles(['customer']), async (req, re
         category: p.category,
         description: p.description,
         image: p.image
-          ? `http://localhost:3000/uploads/${p.image}`
+          ? `https://shopsphere-yjqi.onrender.com/uploads/${p.image}`
           : '',
         stockStatus: p.status,
         stockColor:
