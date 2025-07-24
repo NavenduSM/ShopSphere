@@ -49,7 +49,7 @@ router.get(
               description: product.description,
               status: product.status,
               image: product.image
-                ? `https://shopsphere-yjqi.onrender.com/uploads/${product.image}`
+                ? `https://shopsphere-yjqi.onrender.com/Backend/uploads/${product.image}`
                 : '',
             })),
           };
