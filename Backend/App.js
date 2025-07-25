@@ -15,7 +15,7 @@ require('dotenv').config()
 
 
 app.use(cors({
-  origin: 'https://shopsphere-yjqi.onrender.com', 
+  origin: 'https://shiny-creponne-b52fda.netlify.app', 
   credentials: true
 }));
 
