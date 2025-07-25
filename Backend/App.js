@@ -13,8 +13,9 @@ const app = express();
 require('dotenv').config()
 
 
+
 app.use(cors({
-  origin: 'https://shiny-creponne-b52fda.netlify.app', 
+  origin: 'https://shiny-creponne-b52fda.app', 
   credentials: true
 }));
 
