@@ -48,9 +48,7 @@ router.get(
               price: product.price,
               description: product.description,
               status: product.status,
-              image: product.image
-                ? `https://shopsphere-yjqi.onrender.com/Backend/uploads/${product.image}`
-                : '',
+              image: product.image || '',
             })),
           };
         })
@@ -89,9 +87,7 @@ router.get('/:shopName',verifyToken,authorizeRoles(['customer']), async (req, re
         price: p.price,
         category: p.category,
         description: p.description,
-        image: p.image
-          ? `https://shopsphere-yjqi.onrender.com/Backend/uploads/${p.image}`
-          : '',
+        image: p.image || '',
         stockStatus: p.status,
         stockColor:
           p.status === 'In Stock'
