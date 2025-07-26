@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const multer = require('multer');
 const { CloudinaryStorage } = require('multer-storage-cloudinary');
-const cloudinary = require('../config/cloudinary'); // Cloudinary config file
+const cloudinary = require('../config.js/cloudinary.js'); // Cloudinary config file
 const Product = require('../models/Product');
 const { verifyToken } = require('../middleware/authMiddleware');
 
