@@ -1,26 +1,38 @@
 const mongoose = require('mongoose');
-require('dotenv').config();
 
-const url=process.env.URL;
+async function connectDB() {
+  const url = process.env.URL;
 
-mongoose.connect(url,{
-  useNewUrlParser:true,
-  useUnifiedTopology:true
-})
+  if (!url) {
+    throw new Error('Missing MongoDB connection string in process.env.URL');
+  }
 
-const db=mongoose.connection;
+  try {
+    await mongoose.connect(url);
+    console.log('db connected...');
+  } catch (error) {
+    if (error?.code === 8000 || /authentication failed/i.test(error?.message || '')) {
+      console.error('MongoDB authentication failed. Update the Atlas username/password in Backend/.env and try again.');
+    } else {
+      console.error(`MongoDB connection failed: ${error.message}`);
+    }
 
+    throw error;
+  }
 
-db.on('connected',()=>{
-  console.log("db connected...");
-})
+  const db = mongoose.connection;
 
+  db.on('disconnected', () => {
+    console.log('db disconnected');
+  });
 
-db.on('disconnected',()=>{
-  console.log("db disconnected");
-})
+  db.on('error', (error) => {
+    console.error(`MongoDB connection error: ${error.message}`);
+  });
 
+  return db;
+}
 
-module.exports= db;
+module.exports = connectDB;
 
 

@@ -2,10 +2,7 @@ const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const dotenv=require('../')
 const User = require('../models/User'); // Assuming your User model is here
-
-require('dotenv').config();
 
 // Signup Route
 
@@ -27,10 +24,33 @@ router.post('/signup', async (req, res) => {
       if (!role || !fullName || !email || !password || !phoneNumber) {
         return res.status(400).json({ message: 'Please enter all required fields.' });
       }
+
+      if (!['customer', 'shopkeeper', 'admin'].includes(role)) {
+        return res.status(400).json({ message: 'Invalid signup role.' });
+      }
+
+      if (role === "customer" && !address) {
+        return res.status(400).json({ message: 'Please select your address.' });
+      }
+
+      if (role === "shopkeeper" && (!shopName || !shopaddress)) {
+        return res.status(400).json({ message: 'Please enter your shop details.' });
+      }
+
+      if (role === "admin" && !adminKey) {
+        return res.status(400).json({ message: 'Admin key is required.' });
+      }
   
       const existingUser = await User.findOne({ email });
       if (existingUser) {
         return res.status(400).json({ message: 'User already exists' });
+      }
+
+      if (role === "shopkeeper") {
+        const existingShop = await User.findOne({ shopName, role: 'shopkeeper' });
+        if (existingShop) {
+          return res.status(400).json({ message: 'Shop name already exists' });
+        }
       }
   
       // ✅ STEP 1: Create a plain object first
@@ -70,7 +90,27 @@ router.post('/signup', async (req, res) => {
   
     } catch (err) {
       console.log(err);
-      res.status(500).json({ error: "Internal server error" });
+
+      if (err?.code === 11000) {
+        const duplicateField = Object.keys(err.keyPattern || {})[0];
+        const fieldMessages = {
+          email: 'User already exists',
+          shopName: 'Shop name already exists'
+        };
+
+        return res.status(409).json({
+          message: fieldMessages[duplicateField] || `${duplicateField} already exists`
+        });
+      }
+
+      if (err?.name === 'ValidationError') {
+        const firstError = Object.values(err.errors || {})[0];
+        return res.status(400).json({
+          message: firstError?.message || 'Invalid signup data.'
+        });
+      }
+
+      res.status(500).json({ message: "Internal server error" });
     }
   });
   
@@ -146,4 +186,3 @@ router.post("/login", async (req, res) => {
 
 
 module.exports = router;
-

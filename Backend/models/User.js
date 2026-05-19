@@ -37,8 +37,7 @@ const userSchema = new mongoose.Schema({
     type: String,
     required: function () {
       return this.role === 'shopkeeper';
-    },
-    unique:true
+    }
   },
   shopaddress: {
     type: String,
@@ -56,6 +55,17 @@ const userSchema = new mongoose.Schema({
   },
 
 })
+
+userSchema.index(
+  { shopName: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      role: 'shopkeeper',
+      shopName: { $type: 'string' }
+    }
+  }
+);
 
 userSchema.pre('save',async function(next){
   const user=this;
