@@ -1,6 +1,6 @@
 
 import React, { useEffect, useState } from 'react';
-import axios from 'axios';
+import api, { getShopUrl } from '../../lib/api';
 
 const Home = ({ shopName  }) => {
   const [stats, setStats] = useState({
@@ -16,7 +16,7 @@ const Home = ({ shopName  }) => {
     const fetchStats = async () => {
       const token = localStorage.getItem('token');
       try {
-const res = await axios.get('https://shopsphere-yjqi.onrender.com/analytic', {
+const res = await api.get('/analytic', {
   headers: {
     Authorization: `Bearer ${token}`,
   },
@@ -51,11 +51,11 @@ const data = res.data;
         <h4 className="text-lg font-semibold text-gray-600 mb-4">Share Your Shop Link</h4>
         <div className="flex items-center space-x-4">
           <p className="text-blue-600 text-sm break-all flex-grow">
-            {`${window.location.origin}/shop/${shopName}`}
+            {getShopUrl(shopName)}
           </p>
           <button
             onClick={() => {
-              const link = `${window.location.origin}/shop/${shopName}`;
+              const link = getShopUrl(shopName);
               navigator.clipboard.writeText(link)
                 .then(() => alert('Shop link copied to clipboard!'))
                 .catch(err => {

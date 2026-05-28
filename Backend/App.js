@@ -1,9 +1,7 @@
 require('dotenv').config();
 
 const express = require('express');
-const cors = require('cors'); // to enable cross request from frontend to backend
-const fs = require('fs');
-const path = require('path');
+const cors = require('cors');
 
 const connectDB = require('./db');
 const authRouter = require('./routes/auth');
@@ -16,51 +14,84 @@ const paymentsuccess = require('./routes/Payment200');
 const User = require('./models/User');
 
 const app = express();
-app.use(cors({
-  origin: 'http://localhost:5173', // Frontend URL
-  credentials: true
-}));
+const configuredOrigins = (
+  process.env.CORS_ORIGINS || process.env.FRONTEND_URL || ''
+)
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
-// Ensure uploads folder exists
-const uploadPath = path.join(__dirname, 'uploads');
-if (!fs.existsSync(uploadPath)) {
-  fs.mkdirSync(uploadPath);
-}
+const allowedOrigins =
+  configuredOrigins.length > 0
+    ? configuredOrigins
+    : [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "https://shopsphere-rust.vercel.app/",
+      ];
 
-//  Middleware to parse JSON requests
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error(`Origin ${origin} is not allowed by CORS.`));
+    },
+    credentials: true,
+  })
+);
+
 app.use(express.json());
 
-// Routes
-app.use('/', authRouter);
-app.use('/product',productrouter)
-app.use('/analytic',analyticroute);
-app.use('/shoplinks',shopslinkroute);
-app.use('/shop',shopslinkroute);
-app.use('/admindata',adminroute);
-app.use('/payment',paymentroute);
-app.use('/paymentsuccess',paymentsuccess);
-//  Serve static images from 'uploads' folder
-app.use('/uploads', express.static('uploads'));
+let initializePromise;
 
-async function startServer() {
-  try {
-    await connectDB();
+async function initializeApp() {
+  if (!initializePromise) {
+    initializePromise = (async () => {
+      await connectDB();
 
-    try {
-      await User.syncIndexes();
-      console.log('User indexes synced');
-    } catch (indexError) {
-      console.error(`User index sync failed: ${indexError.message}`);
-    }
-
-    const port = process.env.PORT || 3000;
-    app.listen(port, () => {
-      console.log(`Server is running on port ${port}`);
+      try {
+        await User.syncIndexes();
+        console.log('User indexes synced');
+      } catch (indexError) {
+        console.error(`User index sync failed: ${indexError.message}`);
+      }
+    })().catch((error) => {
+      initializePromise = null;
+      throw error;
     });
-  } catch (error) {
-    console.error('Server startup aborted because the database connection failed.');
-    process.exit(1);
   }
+
+  return initializePromise;
 }
 
-startServer();
+app.use(async (req, res, next) => {
+  try {
+    await initializeApp();
+    next();
+  } catch (error) {
+    console.error(`Server initialization failed: ${error.message}`);
+    res.status(500).json({ message: 'Server initialization failed.' });
+  }
+});
+
+app.use('/', authRouter);
+app.use('/product', productrouter);
+app.use('/analytic', analyticroute);
+app.use('/shoplinks', shopslinkroute);
+app.use('/shop', shopslinkroute);
+app.use('/admindata', adminroute);
+app.use('/payment', paymentroute);
+app.use('/paymentsuccess', paymentsuccess);
+
+app.initializeApp = initializeApp;
+
+if (process.env.VERCEL) {
+  initializeApp().catch((error) => {
+    console.error(`Background initialization failed: ${error.message}`);
+  });
+}
+
+module.exports = app;

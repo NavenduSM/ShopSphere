@@ -1,24 +1,22 @@
-
 const express = require('express');
+
 const router = express.Router();
 const User = require('../models/User');
 const Product = require('../models/Product');
-const{verifyToken,authorizeRoles}=require('../middleware/authMiddleware')
+const { verifyToken, authorizeRoles } = require('../middleware/authMiddleware');
 
-// Route: GET /shoplinks (get shops + products, optionally filtered by product name)
-// GET /shoplinks (only accessible by customer and shopkeeper)
 router.get(
   '/',
   verifyToken,
-  authorizeRoles(['customer', 'shopkeeper']), // ✅ restrict access to only these roles
+  authorizeRoles(['customer', 'shopkeeper']),
   async (req, res) => {
     const searchQuery = req.query.query?.toLowerCase();
     const { role: userRole, area: userArea } = req.user;
+    const frontendOrigin = (process.env.FRONTEND_URL || req.headers.origin || '').replace(/\/+$/, '');
 
     try {
       let shopQuery = { role: 'shopkeeper' };
 
-      // ✅ For customer, restrict by area if no search query
       if (userRole === 'customer' && (!searchQuery || searchQuery.trim() === '')) {
         shopQuery.shopaddress = userArea;
       }
@@ -30,20 +28,24 @@ router.get(
           let products = await Product.find({ shopkeeperId: shop._id }).lean();
 
           if (searchQuery) {
-            products = products.filter(p =>
-              p.productname.toLowerCase().includes(searchQuery)
+            products = products.filter((product) =>
+              product.productname.toLowerCase().includes(searchQuery)
             );
           }
 
-          if (searchQuery && products.length === 0) return null;
+          if (searchQuery && products.length === 0) {
+            return null;
+          }
 
           return {
             shopkeeperId: shop._id,
             name: shop.fullName,
-            shopName: shop.shopName || "Unnamed Shop",
+            shopName: shop.shopName || 'Unnamed Shop',
             shopaddress: shop.shopaddress,
-            shopLink: `https://shopsphere-yjqi.onrender.com/shop/${encodeURIComponent(shop.shopName)}`,
-            products: products.map(product => ({
+            shopLink: frontendOrigin
+              ? `${frontendOrigin}/shop/${encodeURIComponent(shop.shopName)}`
+              : `/shop/${encodeURIComponent(shop.shopName)}`,
+            products: products.map((product) => ({
               name: product.productname,
               price: product.price,
               description: product.description,
@@ -54,9 +56,7 @@ router.get(
         })
       );
 
-      const filteredResult = result.filter(Boolean);
-
-      res.status(200).json(filteredResult);
+      res.status(200).json(result.filter(Boolean));
     } catch (err) {
       console.error(err);
       res.status(500).json({ message: 'Internal Server Error', error: err.message });
@@ -64,14 +64,12 @@ router.get(
   }
 );
 
-
-
-// Route: GET /shop/:shopName (get specific shop details)
-router.get('/:shopName',verifyToken,authorizeRoles(['customer']), async (req, res) => {
+router.get('/:shopName', verifyToken, authorizeRoles(['customer']), async (req, res) => {
   const { shopName } = req.params;
 
   try {
     const shopkeeper = await User.findOne({ shopName });
+
     if (!shopkeeper) {
       return res.status(404).json({ message: 'Shop not found' });
     }
@@ -82,19 +80,19 @@ router.get('/:shopName',verifyToken,authorizeRoles(['customer']), async (req, re
       shopkeeperId: shopkeeper._id,
       name: shopkeeper.shopName,
       image: 'https://via.placeholder.com/150',
-      products: products.map((p) => ({
-        name: p.productname,
-        price: p.price,
-        category: p.category,
-        description: p.description,
-        image: p.image || '',
-        stockStatus: p.status,
+      products: products.map((product) => ({
+        name: product.productname,
+        price: product.price,
+        category: product.category,
+        description: product.description,
+        image: product.image || '',
+        stockStatus: product.status,
         stockColor:
-          p.status === 'In Stock'
+          product.status === 'In Stock'
             ? 'green'
-            : p.status === 'Low Stock'
-            ? 'orange'
-            : 'red',
+            : product.status === 'Low Stock'
+              ? 'orange'
+              : 'red',
       })),
     });
   } catch (err) {
@@ -102,12 +100,5 @@ router.get('/:shopName',verifyToken,authorizeRoles(['customer']), async (req, re
     res.status(500).json({ message: 'Server error' });
   }
 });
-
-
-
-
-
-
-
 
 module.exports = router;

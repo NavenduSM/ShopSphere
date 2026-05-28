@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import searchIcon from '../../assets/search.png';
-import axios from 'axios';
+import api from '../../lib/api';
 
 const CustomersPage = () => {
   const [customers, setCustomers] = useState([]);
@@ -12,7 +12,7 @@ const CustomersPage = () => {
     const fetchCustomers = async () => {
       try {
         const token = localStorage.getItem('token');
-        const res = await axios.get('https://shopsphere-yjqi.onrender.com/admindata', {
+        const res = await api.get('/admindata', {
           headers: { Authorization: `Bearer ${token}` },
         });
         setCustomers(res.data.customers || []);

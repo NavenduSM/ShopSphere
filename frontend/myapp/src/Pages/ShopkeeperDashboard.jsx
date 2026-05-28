@@ -8,13 +8,12 @@ import productIcon from "../assets/producticon.png";
 import analyticIcon from "../assets/analyticicon.png";
 import logoutIcon from "../assets/logouticon.png";
 import { HiMenu } from 'react-icons/hi';
-import axios from 'axios';
+import api from '../lib/api';
 
 import Home from '../Pages/Dashboards/Home';
 import Product from '../Pages/Dashboards/Product';
 import Analytic from "../Pages/Dashboards/Analytic";
 import AddProduct from "../Pages/Dashboards/AddProduct";
-const url = 'http://localhost:3000';
 
 const ShopkeeperDashboard = () => {
   const [products, setProducts] = useState([]);
@@ -37,7 +36,7 @@ const ShopkeeperDashboard = () => {
   const fetchProducts = async () => {
     const token = localStorage.getItem('token');
     try {
-      const res = await axios.get(`${url}/product`,{
+      const res = await api.get('/product', {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -70,7 +69,7 @@ const ShopkeeperDashboard = () => {
         }
       }
   
-      const res = await axios.post(`${url}/product`, formData, {
+      const res = await api.post('/product', formData, {
         headers: {
           "Content-Type": "multipart/form-data",
           Authorization: `Bearer ${token}`,
@@ -104,7 +103,7 @@ const ShopkeeperDashboard = () => {
   const handleDelete = async (id) => {
     const token = localStorage.getItem('token');
     try {
-      await axios.delete(`${url}/product/${id}`, {
+      await api.delete(`/product/${id}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -137,7 +136,7 @@ const ShopkeeperDashboard = () => {
   const updateproduct = async (id, formData) => {
     const token=localStorage.getItem("token")
     try {
-      const res = await axios.put(`${url}/product/${id}`, formData, {
+      const res = await api.put(`/product/${id}`, formData, {
         headers: {
           "Content-Type": "multipart/form-data",
           Authorization: `Bearer ${token}`,

@@ -1,13 +1,12 @@
 
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api, { getShopUrl } from '../lib/api';
 import { Link, useNavigate } from 'react-router-dom';
-const url = 'http://localhost:3000';
 
 const ShopCard = ({ shop }) => {
   const handleCopyLink = async (e) => {
     e.stopPropagation();
-    const link = `${url}/shop/${shop.shopName}`;
+    const link = getShopUrl(shop.shopName);
     try {
       await navigator.clipboard.writeText(link);
       alert('Link copied to clipboard!');
@@ -33,7 +32,7 @@ const ShopCard = ({ shop }) => {
             to={`/shop/${shop.shopName}`}
             className="text-blue-600 text-xs break-all mr-2 hover:underline"
           >
-            {`${window.location.origin}/shop/${shop.shopName}`}
+            {getShopUrl(shop.shopName)}
           </Link>
           <button
             onClick={handleCopyLink}
@@ -58,8 +57,8 @@ const ShopSearchPage = () => {
   const fetchShops = async () => {
     const token = localStorage.getItem('token');
     try {
-      const response = await axios.get(
-        `${url}/shoplinks${query ? `?query=${query}` : ''}`,
+      const response = await api.get(
+        `/shoplinks${query ? `?query=${encodeURIComponent(query)}` : ''}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -76,7 +75,7 @@ const ShopSearchPage = () => {
   
     const storedName = localStorage.getItem('fullName');
     
-    const userrole=localStorage.getItem('role'); // Make sure this exists!
+    const userrole=localStorage.getItem('role'); 
 
     if (storedName) {
       setFullName(storedName);
@@ -85,7 +84,7 @@ const ShopSearchPage = () => {
     if (userrole === 'customer') {
       const storedarea = localStorage.getItem('userarea');
       if (storedarea) {
-        setuserarea(storedarea);  // for showing area
+        setuserarea(storedarea); 
       }
     }
    

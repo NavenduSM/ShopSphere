@@ -2,8 +2,7 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import axios from 'axios';
-const url = 'http://localhost:3000/signup';
+import api from '../../lib/api';
 
 const Signup = () => {
   const [activeForm, setActiveForm] = useState("customer");
@@ -64,7 +63,7 @@ const Signup = () => {
         phoneNumber,
         address
       }
-      const response = await axios.post(url, customerdata);
+      const response = await api.post('/signup', customerdata);
 
       if (response.status === 200) {
         toast.success("Customer account created successfully!");
@@ -93,7 +92,7 @@ const Signup = () => {
         role: 'shopkeeper',
       };
 
-      const response = await axios.post(url, shopkeeperData);
+      const response = await api.post('/signup', shopkeeperData);
 
       if (response.status === 200) {
         toast.success("Shopkeeper account created successfully!");
@@ -109,7 +108,7 @@ const Signup = () => {
     }
   };
   
- 
+
   const handleAdminSignup = async (e) => {
     e.preventDefault();
     try {
@@ -122,7 +121,7 @@ const Signup = () => {
         role: 'admin',
       };
 
-      const response = await axios.post(url, adminData);
+      const response = await api.post('/signup', adminData);
 
       if (response.status === 200) {
         toast.success("Admin account created successfully!");

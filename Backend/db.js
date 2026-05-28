@@ -1,5 +1,9 @@
 const mongoose = require('mongoose');
 
+let cachedConnection = null;
+let cachedPromise = null;
+let listenersAttached = false;
+
 async function connectDB() {
   const url = process.env.URL;
 
@@ -7,32 +11,47 @@ async function connectDB() {
     throw new Error('Missing MongoDB connection string in process.env.URL');
   }
 
-  try {
-    await mongoose.connect(url);
-    console.log('db connected...');
-  } catch (error) {
-    if (error?.code === 8000 || /authentication failed/i.test(error?.message || '')) {
-      console.error('MongoDB authentication failed. Update the Atlas username/password in Backend/.env and try again.');
-    } else {
-      console.error(`MongoDB connection failed: ${error.message}`);
-    }
-
-    throw error;
+  if (cachedConnection) {
+    return cachedConnection;
   }
 
-  const db = mongoose.connection;
+  if (!cachedPromise) {
+    cachedPromise = mongoose
+      .connect(url)
+      .then((mongooseInstance) => {
+        console.log('db connected...');
+        return mongooseInstance.connection;
+      })
+      .catch((error) => {
+        cachedPromise = null;
 
-  db.on('disconnected', () => {
-    console.log('db disconnected');
-  });
+        if (error?.code === 8000 || /authentication failed/i.test(error?.message || '')) {
+          console.error('MongoDB authentication failed. Update the Atlas username/password in Backend/.env and try again.');
+        } else {
+          console.error(`MongoDB connection failed: ${error.message}`);
+        }
 
-  db.on('error', (error) => {
-    console.error(`MongoDB connection error: ${error.message}`);
-  });
+        throw error;
+      });
+  }
 
-  return db;
+  cachedConnection = await cachedPromise;
+
+  if (!listenersAttached) {
+    cachedConnection.on('disconnected', () => {
+      console.log('db disconnected');
+      cachedConnection = null;
+      cachedPromise = null;
+    });
+
+    cachedConnection.on('error', (error) => {
+      console.error(`MongoDB connection error: ${error.message}`);
+    });
+
+    listenersAttached = true;
+  }
+
+  return cachedConnection;
 }
 
 module.exports = connectDB;
-
-

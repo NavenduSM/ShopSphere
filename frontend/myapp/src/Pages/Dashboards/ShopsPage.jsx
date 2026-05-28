@@ -1,7 +1,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api from '../../lib/api';
 
 const ShopPage = () => {
   const { shopName } = useParams();
@@ -23,7 +23,7 @@ const ShopPage = () => {
     const fetchShopData = async () => {
       try {
         const token = localStorage.getItem('token');
-        const res = await axios.get(`https://shopsphere-yjqi.onrender.com/admindata`,{
+        const res = await api.get('/admindata', {
           headers: { Authorization: `Bearer ${token}` },
         });
         console.log(res.data)

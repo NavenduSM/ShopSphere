@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import axios from 'axios';
-const url = 'http://localhost:3000';
+import api, { RAZORPAY_KEY_ID } from '../lib/api';
 
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -20,7 +19,7 @@ const ShopDetails = () => {
       setLoading(true);
       try {
         const token = localStorage.getItem('token');
-        const res = await axios.get(`${url}/shop/${shopName}`, {
+        const res = await api.get(`/shop/${encodeURIComponent(shopName)}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         setShop(res.data);
@@ -46,16 +45,21 @@ const ShopDetails = () => {
   const handleBuyNow = async (product) => {
     const token = localStorage.getItem('token');
     try {
-      const res = await axios.post(
-        `${url}/payment`,
+      const res = await api.post(
+        '/payment',
         { amount: product.price },
         { headers: { Authorization: `Bearer ${token}` } }
       );
   
       const order = res.data;
+
+      if (!RAZORPAY_KEY_ID) {
+        toast.error('Missing Razorpay key configuration.');
+        return;
+      }
   
       const options = {
-        key: 'rzp_test_7l2nsv5t5POMo5', //  Razorpay Key ID
+        key: RAZORPAY_KEY_ID,
         amount: order.amount,
         currency: 'INR',
         name: product.name,
@@ -65,8 +69,8 @@ const ShopDetails = () => {
         handler: async function () {
           toast.success('Payment Successful!');
           try {
-            await axios.post(
-              `${url}/paymentsuccess`,
+            await api.post(
+              '/paymentsuccess',
               {
                 productName: product.name,
                 price: product.price,

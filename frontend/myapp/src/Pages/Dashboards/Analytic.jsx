@@ -12,7 +12,7 @@ import {
   Tooltip,
   Legend,
 } from 'chart.js';
-import axios from 'axios';
+import api from '../../lib/api';
 
 ChartJS.register(
   BarElement,
@@ -33,7 +33,7 @@ const Analytic = () => {
     const fetchData = async () => {
       const token = localStorage.getItem('token');
       try {
-        const res = await axios.get('https://shopsphere-yjqi.onrender.com/analytic', {
+        const res = await api.get('/analytic', {
           headers: {
             Authorization: `Bearer ${token}`,
           },

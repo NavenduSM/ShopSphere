@@ -2,8 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import axios from 'axios';
-const url = 'http://localhost:3000/login';
+import api from '../../lib/api';
 
 import logingif from'../../assets/logingif.gif';
 const Login = () => {
@@ -39,7 +38,7 @@ const Login = () => {
     };
 
     try {
-      const response = await axios.post(url, loginData);
+      const response = await api.post('/login', loginData);
       const data = response.data;
 
       if (response.status === 200) {
