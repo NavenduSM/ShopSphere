@@ -9,7 +9,7 @@ const ShopDetails = () => {
   const { shopName } = useParams();
   const [shop, setShop] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState('All');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
 
@@ -43,6 +43,7 @@ const ShopDetails = () => {
   if (!shop || Object.keys(shop).length === 0) return <div className="p-10 text-center">Shop not found</div>;
 
   const handleBuyNow = async (product) => {
+    
     const token = localStorage.getItem('token');
     try {
       const res = await api.post(
@@ -107,7 +108,8 @@ const ShopDetails = () => {
 
   return (
     
-    <div className="bg-slate-50 font-['Work Sans', 'Noto Sans', sans-serif] min-h-screen">
+    <div className="bg-slate-50 font-['Work Sans', 'Noto Sans', sans-serif] min-h-screen w-full">
+      
       <header className="flex items-center justify-between border-b border-slate-200 px-10 py-3">
         <div className="flex items-center gap-3 text-slate-900">
           <div className="size-7 text-[var(--primary-color)]">
@@ -123,7 +125,15 @@ const ShopDetails = () => {
       </header>
 
       <main className="px-8 py-10 md:px-16 lg:px-24">
-        <div className="mx-auto max-w-6xl">
+        <div className="sm:mt-12 mt-5 fixed top-10 sm:top-15 left-5 sm:left-80 right-25 sm:right-0 z-40 flex justify-end md:justify-center">
+          <Link
+            to="/ShopSearch"
+            className="min-w-[84px] max-w-[480px] rounded-lg h-10 sm:h-15 p-3 bg-slate-200 text-slate-800 hover:bg-slate-300 text-sm font-semibold tracking-wide"
+          >
+            Back to All Shops
+          </Link>
+        </div>
+        <div className="mx-auto   ">
           <h1 className="text-3xl font-bold text-slate-900 mb-8">Product Listing</h1>
 
           {/* Category Filter */}
@@ -146,25 +156,25 @@ const ShopDetails = () => {
           </div>
 
           {/* Product Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-3 ml-10 sm:ml-none ">
             {shop.products
               .filter(product => selectedCategory === 'All' || product.category === selectedCategory)
               .map((product, index) => (
                 <div
                   key={index}
-                  className="flex flex-col bg-white rounded-xl shadow-lg overflow-hidden transition hover:shadow-xl"
+                  className="flex flex-col bg-white rounded-xl shadow-lg overflow-hidden transition hover:shadow-xl max-w-56 sm:w-52 sm:max-w-none "
                 >
-                  <div className="w-full h-48 overflow-hidden flex justify-center items-center bg-gray-100">
+                  <div className="w-fit h-25 sm:h-48 overflow-hidden flex justify-center items-center bg-gray-100  ">
                     <img
                       src={product.image}
                       alt={product.name}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full  object-center sm:object-contain"
                     />
                   </div>
                   <div className="p-5 flex flex-col flex-1">
-                    <h3 className="text-lg font-semibold text-slate-800 mb-1">{product.name}</h3>
+                    <h3 className="text-lg font-semibold text-slate-800">{product.name}</h3>
                     <p className="text-sm text-slate-600 mb-3 flex-1">{product.description}</p>
-                    <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center justify-between">
                       <p className="text-xl font-bold text-slate-900">₹{product.price.toFixed(2)}</p>
                       <span
                         className={`text-xs font-semibold bg-${product.stockColor || 'gray'}-100 text-${product.stockColor || 'gray'}-600 px-2 py-1 rounded-full`}
@@ -181,9 +191,9 @@ const ShopDetails = () => {
                           ? 'bg-slate-300 text-slate-500 cursor-not-allowed'
                           : 'bg-red-500 hover:bg-red-600'
                       }`}
-                      disabled={product.stockStatus === 'Out of Stock'}
+                      disabled={product.stockStatus === 'Out of Stock' || loading}
                     >
-                      Buy Now
+                      Buy
                     </button>
 
                   </div>
@@ -191,14 +201,7 @@ const ShopDetails = () => {
               ))}
           </div>
 
-          <div className="mt-12 text-center">
-            <Link
-              to="/ShopSearch"
-              className="min-w-[84px] max-w-[480px] rounded-lg h-11 px-6 bg-slate-200 text-slate-800 hover:bg-slate-300 text-sm font-semibold tracking-wide"
-            >
-              Back to All Shops
-            </Link>
-          </div>
+          
         </div>
       </main>
       <ToastContainer position="top-center" autoClose={3000} />

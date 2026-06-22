@@ -214,7 +214,7 @@ const ShopkeeperDashboard = () => {
       {sidebarOpen && (
         <div className="fixed inset-0 z-40 flex">
           <div className="w-3/4 bg-white p-4 border-r shadow-lg flex flex-col">
-            <button className="self-end mb-4" onClick={() => setSidebarOpen(false)}>✕</button>
+            <button className="self-end mb-4 hover:bg-gray-200 px-2 rounded-md" onClick={() => setSidebarOpen(false)}>✕</button>
             <h1 className="text-xl font-semibold mb-6">{currentShopName || "Shop Name"}</h1>
             <div className="flex flex-col gap-2">
               {navItems.map((item) =>
@@ -242,7 +242,7 @@ const ShopkeeperDashboard = () => {
                 )
               )}
             </div>
-            <button className="mt-6 w-full bg-[#e92932] text-white py-2 rounded-lg font-bold" onClick={handleAddProduct}>
+            <button className="mt-6 w-full bg-[#e92932] text-white py-2 rounded-lg font-bold hover:bg-red-700 transition-colors " onClick={handleAddProduct}>
               Add Product
             </button>
           </div>
@@ -253,8 +253,8 @@ const ShopkeeperDashboard = () => {
       {/* Main Content */}
       <div className="flex-1 p-6">
         <div className="flex justify-between items-center mb-6">
-          <h2 className="text-2xl font-semibold">{currentShopName || "Shopkeeper Dashboard"}</h2>
-          <div className="w-10 h-10 rounded-full bg-red-500 text-white flex items-center justify-center font-bold text-lg">
+          <h2 className="text-2xl font-semibold ml-10">{currentShopName || "Shopkeeper Dashboard"}</h2>
+          <div className="w-10 h-10 rounded-full bg-red-500 text-white flex items-center justify-center font-bold text-lg ">
             {userNameInitial}
           </div>
         </div>

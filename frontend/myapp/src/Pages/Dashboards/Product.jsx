@@ -30,7 +30,7 @@ const Product = ({ products, onEdit, onDelete }) => {
           return (
             <div
               key={p._id}
-              className="w-full max-w-xs bg-white border p-4 rounded-lg shadow flex flex-col items-center"
+              className="w-full max-w-xs bg-white border p-4 rounded-lg shadow flex flex-col "
             >
               <img
                 src={p.image}
@@ -43,18 +43,18 @@ const Product = ({ products, onEdit, onDelete }) => {
               />
 
               
-              <h4 className="font-semibold mt-2 text-center w-full">{p.productname}</h4>
-              <p className="text-sm text-center w-full">₹{p.price}</p>
-              <p className="text-sm text-center w-full">Quantity: {p.stockQuantity}</p>
+              <h4 className="font-semibold mt-2  w-full">{p.productname}</h4>
+              <p className="text-sm  w-full">₹{p.price}</p>
+              <p className="text-sm  w-full">Quantity: {p.stockQuantity}</p>
               {p.category && (
-                <p className="text-sm text-gray-600 text-center w-full">
+                <p className="text-sm text-gray-600  w-full">
                   Category: {p.category}
                 </p>
               )}
-              <p className={`text-sm font-semibold text-center w-full px-2 py-1 rounded-full ${bgColor} ${textColor}`}>
+              <p className={`text-sm font-semibold  w-full px-2 py-1 rounded-full ${bgColor} ${textColor}`}>
                 {p.status || "Unknown"}
               </p>
-              <p className="text-xs text-gray-500 mb-2 text-center w-full">{p.description}</p>
+              <p className="text-xs text-gray-500 mb-2  w-full">{p.description}</p>
 
               <div className="flex justify-center gap-3 w-full mt-2">
                 <button

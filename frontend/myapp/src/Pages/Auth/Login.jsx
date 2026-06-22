@@ -10,6 +10,7 @@ const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [adminKey, setAdminKey] = useState("");
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -30,12 +31,15 @@ const Login = () => {
 
   const handleLogin = async (e) => {
     e.preventDefault();
-
+    setLoading(true);
     const loginData = {
       email,
       role: activeTab.toLowerCase(),
       password: activeTab === "Admin" ? adminKey : password,
     };
+    setEmail('');
+    setPassword('');
+    setAdminKey('');  
 
     try {
       const response = await api.post('/login', loginData);
@@ -53,19 +57,21 @@ const Login = () => {
         toast.success(`${data.user.role} login successfully!`);
 
         
-setTimeout(() => {
-  if (data.user.role === "admin") {
-    navigate("/admin");
-  } else if (data.user.role === "shopkeeper") {
-    navigate("/dashboard/home");
-  } else {
-    navigate("/shopsearch");
-  }
-}, 1500); // Delay to show toast
+        setTimeout(() => {
+          if (data.user.role === "admin") {
+            navigate("/admin");
+          } else if (data.user.role === "shopkeeper") {
+            navigate("/dashboard/home");
+          } else {
+            navigate("/shopsearch");
+          }
+        }, 500); 
       }
     } catch (error) {
       console.error("Login error:", error);
-      toast.error("An unexpected error occurred during login.");
+      toast.error("Login failed: " + (error.response?.data?.message || error.response?.data?.error || "An unexpected error occurred."));
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -169,9 +175,10 @@ setTimeout(() => {
 
           <button
             type="submit"
-            className="w-full bg-red-500 text-white py-3 rounded-lg font-semibold hover:bg-red-600 transition duration-300 focus:outline-none focus:ring-2 focus:ring-red-400 focus:ring-opacity-50"
+            className={`w-full bg-red-500 text-white py-3 rounded-lg font-semibold hover:bg-red-600 transition duration-300 focus:outline-none focus:ring-2 focus:ring-red-400 focus:ring-opacity-50 ${loading ? 'cursor-not-allowed opacity-50 bg-gray-400 ' : ''}`}
+            disabled={!email || (activeTab !== "Admin" && !password) || (activeTab === "Admin" && !adminKey) || loading}
           >
-            Sign In
+            {loading ? "Signing In..." : "Sign In"}
           </button>
 
           <div className="mt-6 text-center">

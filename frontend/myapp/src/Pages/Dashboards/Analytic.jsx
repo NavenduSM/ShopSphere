@@ -67,7 +67,6 @@ const Analytic = () => {
   if (loading) return <div className="p-6 text-lg font-medium">Loading analytics...</div>;
   if (!analytics) return <div className="p-6 text-red-600 font-medium">Failed to load analytics data.</div>;
 
-  // ✅ Prepare category chart data
   const categoryCounts = analytics.categorycount || {};
   const categoryLabels = Object.keys( categoryCounts);
   const categoryData = Object.values(categoryCounts);
@@ -77,7 +76,6 @@ const Analytic = () => {
       <h2 className="text-2xl sm:text-3xl font-bold text-gray-800">Shop Analytics Dashboard 📊</h2>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-        {/* ✅ Stock Status Pie Chart */}
         <div className="bg-white p-5 rounded-xl shadow border border-gray-200 h-[350px]">
           <h3 className="text-lg font-semibold mb-4 text-gray-700">Inventory Status</h3>
           <Pie
@@ -97,7 +95,6 @@ const Analytic = () => {
           />
         </div>
 
-        {/* ✅ Products by Category Doughnut Chart */}
         <div className="bg-white p-5 rounded-xl shadow border border-gray-200 h-[350px]">
           <h3 className="text-lg font-semibold mb-4 text-gray-700">Products by Category</h3>
           {categoryLabels.length === 0 || categoryData.every(val => val === 0) ? (
@@ -119,7 +116,6 @@ const Analytic = () => {
           )}
         </div>
 
-        {/* ✅ Low Stock Products Bar Chart */}
 <div className="bg-white p-5 rounded-xl shadow border border-gray-200 h-[350px] col-span-1 lg:col-span-2">
   <h3 className="text-lg font-semibold mb-4 text-gray-700">Top 5 Out of Stock  Products</h3>
   {analytics.low?.length === 0 ? (
@@ -146,7 +142,6 @@ const Analytic = () => {
 
 
 
-{/* ✅ Total Revenue by Product Bar Chart */}
 <div className="bg-white p-5 rounded-xl shadow border border-gray-200 h-[350px] col-span-1 lg:col-span-2">
   <h3 className="text-lg font-semibold mb-4 text-gray-700">Total Revenue by Product</h3>
   {analytics.revenueByProduct?.length === 0 ? (

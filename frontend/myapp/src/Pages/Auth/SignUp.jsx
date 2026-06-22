@@ -22,6 +22,7 @@ const Signup = () => {
   const [adminEmail, setAdminEmail] = useState('');
   const [adminPassword, setAdminPassword] = useState('');
   const [adminPhoneNumber, setAdminPhoneNumber] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
 
@@ -53,7 +54,8 @@ const Signup = () => {
   
 
   const handleCustomerSignup = async (e) => {
-    e.preventDefault(); //stop the bydefault nature of form reloding 
+    e.preventDefault();
+    setLoading(true);
     try {
       const customerdata={
         role: "customer",
@@ -76,11 +78,14 @@ const Signup = () => {
     } catch (error) {
       console.error('Customer signup error:', error);
       toast.error(error.response?.data?.message || error.response?.data?.error || "An unexpected error occurred during signup.");
+    } finally {
+      setLoading(false);
     }
   };
   
   const handleShopkeeperSignup = async (e) => {
     e.preventDefault();
+    setLoading(true);
     try {
       const shopkeeperData = {
         fullName: shopkeeperFullName,
@@ -105,12 +110,15 @@ const Signup = () => {
     } catch (error) {
       console.error('Shopkeeper signup error:', error);
       toast.error(error.response?.data?.message || error.response?.data?.error || "An unexpected error occurred during signup.");
+    } finally {
+      setLoading(false);
     }
   };
   
 
   const handleAdminSignup = async (e) => {
     e.preventDefault();
+    setLoading(true);
     try {
       const adminData = {
         fullName: adminFullName,
@@ -132,7 +140,7 @@ const Signup = () => {
     } catch (error) {
       console.error("Admin signup error:", error);
       toast.error(error.response?.data?.message || "An unexpected error occurred during signup.");
-    }
+    } finally {setLoading(false)}
   };
 
   const renderForm = () => {
@@ -260,9 +268,10 @@ const Signup = () => {
             </div>
             <button
               type="submit"
-              className="w-full bg-red-500 text-white py-2 px-4 rounded-md hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-opacity-50"
+              className={`w-full bg-red-500 text-white py-2 px-4 rounded-md hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-opacity-50 transition duration-300 ${loading ? 'cursor-not-allowed opacity-50' : ''}`}
+              disabled={loading}
             >
-              Sign Up as Shopkeeper
+              {loading ? "Signing Up..." : "Sign Up as Shopkeeper"}
             </button>
           </form>
         );
@@ -300,7 +309,9 @@ const Signup = () => {
               <label htmlFor="admin-terms" className="ml-2 text-sm text-gray-700">I agree to the Administrator Agreement</label>
             </div>
 
-            <button type="submit" className="w-full bg-red-500 text-white py-2 rounded-md">Sign Up as Admin</button>
+            <button type="submit" className={`w-full bg-red-500 text-white py-2 rounded-md ${loading ? 'cursor-not-allowed opacity-50' : 'hover:bg-red-600'}`} disabled={loading}>
+              {loading ? "Signing Up..." : "Sign Up as Admin"}
+            </button>
           </form>
         );
 
